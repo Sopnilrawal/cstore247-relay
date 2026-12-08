@@ -1,0 +1,20 @@
+# C-Store 24/7 - one store's own cloud back office ("Deploy to Render").
+# Render makes a new random AGENT_KEY and PAIR_PASSWORD for every site made from this file: no two stores share a key.
+# After it says Live: open https://<this site>.onrender.com/pair, type PAIR_PASSWORD (this service -> Environment),
+# copy the pairing code, paste it on the store PC: Setup -> Remote view.
+services:
+  - type: web
+    name: cstore247-relay
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: AGENT_KEY
+        generateValue: true
+      - key: PAIR_PASSWORD
+        generateValue: true
